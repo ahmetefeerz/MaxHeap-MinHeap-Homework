@@ -1,3 +1,4 @@
+import java.util.Arrays;
 import java.util.List;
 
 public class MaxHeap<T extends Comparable<T>> implements MaxHeapInterface<T> {
@@ -11,13 +12,16 @@ public class MaxHeap<T extends Comparable<T>> implements MaxHeapInterface<T> {
         size = 0;
     }
 
+    @SuppressWarnings("unchecked")
     public MaxHeap(List<T> list) {
-        this();
+        heap = (T[]) new Comparable[Math.max(DEFAULT_CAPACITY, list.size() + 1)];
+        size = 0;
         for (T item : list) heap[++size] = item;
         for (int i = size / 2; i > 0; i--) heapifyDown(i);
     }
 
     public void add(T value) {
+        ensureCapacity();
         heap[++size] = value;
         heapifyUp(size);
     }
@@ -54,6 +58,11 @@ public class MaxHeap<T extends Comparable<T>> implements MaxHeapInterface<T> {
             swap(i, larger);
             i = larger;
         }
+    }
+
+    // Index 0 is unused, so the array is full when size == heap.length - 1.
+    private void ensureCapacity() {
+        if (size + 1 >= heap.length) heap = Arrays.copyOf(heap, heap.length * 2);
     }
 
     private void swap(int a, int b) {
